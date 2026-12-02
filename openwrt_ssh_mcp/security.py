@@ -21,7 +21,7 @@ class SecurityValidator:
         r"^ubus call network\.wireless status$",  # WiFi status
         r"^ubus call system board$",  # System info
         r"^ubus call system info$",  # System info
-        r"^ubus list.*$",  # List available ubus services
+        r"^ubus list( [\w\.\-\*]+)?$",  # List available ubus services (was '.*', which let any command be chained)
         
         # UCI configuration reads
         r"^uci show network$",  # Network config
@@ -31,6 +31,19 @@ class SecurityValidator:
         r"^uci show system$",  # System config
         r"^uci get \w+\.\S+$",  # Get specific UCI value
         
+        # DHCP / DNS changes (static leases, hostnames) - added locally.
+        # Values must be single-quoted or plain, with no shell metacharacters.
+        r"^uci add dhcp (host|domain)$",
+        r"^uci (-q )?(set|add_list|del_list) dhcp\.[\w@\[\]\-]+(\.\w+)?='[A-Za-z0-9 _.:/\-]*'$",
+        r"^uci (-q )?(set|add_list|del_list) dhcp\.[\w@\[\]\-]+(\.\w+)?=[A-Za-z0-9_.:/\-]+$",
+        r"^uci (-q )?delete dhcp\.[\w@\[\]\-]+(\.\w+)?$",
+        r"^uci (changes|commit|revert) dhcp$",
+        r"^/etc/init\.d/dnsmasq (reload|restart)$",
+
+        # Neighbour (ARP) table - who is actually on the LAN
+        r"^ip neigh( show)?$",
+        r"^cat /proc/net/arp$",
+
         # System information (read-only)
         r"^cat /proc/(uptime|meminfo|cpuinfo|loadavg)$",
         r"^cat /etc/openwrt_release$",
